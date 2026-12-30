@@ -1,6 +1,4 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { Amplify } from 'aws-amplify'
-import awsConfig from './amplifyconfiguration'
 import { AppProvider } from './context/AppContext'
 import LangPage      from './pages/LangPage'
 import TutorialPage  from './pages/TutorialPage'
@@ -14,8 +12,6 @@ import PrivacyPage   from './pages/PrivacyPage'
 import LoginPage     from './pages/LoginPage'
 import CHWPage       from './pages/CHWPage'
 
-
-Amplify.configure(awsConfig)
 
 export default function App() {
   return (

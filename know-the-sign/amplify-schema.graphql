@@ -1,0 +1,36 @@
+# amplify-schema.graphql
+# ─────────────────────────────────────────────────────────────────────────────
+# Know the Sign – AWS AppSync + DynamoDB backend schema
+#
+# DEPLOY STEPS
+# ─────────────
+# 1. Install Amplify CLI:   npm install -g @aws-amplify/cli
+# 2. In this folder:        amplify init
+# 3. Add API:               amplify add api
+#    → Choose GraphQL, API key auth, paste this schema when prompted
+# 4. Push to AWS:           amplify push
+#
+# This creates:
+#   • An AppSync GraphQL API (API key auth, suitable for v1.0 pilot)
+#   • A DynamoDB table "CHWRecord" with auto-generated id
+#   • A CHW supervisor can query records by county or week via the dashboard
+#
+# PRIVACY (SRS §2.5, §5.3)
+# ─────────────────────────
+# No PII fields exist in this schema.
+# Only anonymised aggregate fields are stored.
+# ─────────────────────────────────────────────────────────────────────────────
+
+type CHWRecord @model @auth(rules: [{ allow: public, provider: apiKey }]) {
+  id:       ID!      @primaryKey
+  county:   String!  # e.g. "Central Equatoria" – no sub-location detail
+  level:    String!  # "g" | "y" | "r"
+  signIds:  String   # comma-separated question IDs e.g. "q1,q3"
+  week:     String!  # ISO week label e.g. "2026-W22"
+}
+
+# ── Queries available to CHW supervisor dashboard ──
+# listCHWRecords(filter: { county: { eq: "Jonglei" } })
+# listCHWRecords(filter: { week:   { eq: "2026-W22" } })
+# listCHWRecords(filter: { level:  { eq: "r" } })
+# All generated automatically by @model directive.

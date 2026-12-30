@@ -1,0 +1,24 @@
+{
+  "name": "Know the Sign",
+  "short_name": "KnowTheSign",
+  "description": "Menstrual danger-sign checklist for adolescent girls in South Sudan",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff0f5",
+  "theme_color": "#FF69B4",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

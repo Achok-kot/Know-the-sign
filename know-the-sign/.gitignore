@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+kts-api/node_modules/
+kts-react/node_modules/
+
+# Env files
+.env
+kts-api/.env
+kts-react/.env
+
+# Build output
+kts-react/dist/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+desktop.ini
+
+# Everything outside this project folder (Downloads clutter)
+../

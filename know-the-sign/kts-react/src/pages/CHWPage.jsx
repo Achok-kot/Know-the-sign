@@ -1,32 +1,25 @@
 import { useState, useEffect } from 'react'
-import { getCurrentUser, signOut } from 'aws-amplify/auth'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { fetchCHWStats } from '../api'
 import PageHeader from '../components/PageHeader'
 
 export default function CHWPage() {
   const { t } = useApp()
   const navigate = useNavigate()
-  const [user, setUser]     = useState(null)
+  const [user, setUser]     = useState({ signInDetails: { loginId: 'CHW User' } })
   const [tab, setTab]       = useState(0)
-  const [checking, setChecking] = useState(true)
+  const [checking, setChecking] = useState(false)
+  const [stats, setStats]   = useState(null)
 
   useEffect(() => {
-    getCurrentUser()
-      .then(u => { setUser(u); setChecking(false) })
-      .catch(() => { setChecking(false); navigate('/login') })
+    fetchCHWStats().then(setStats).catch(() => {})
   }, [])
 
-  const data = (() => {
-    try { return JSON.parse(localStorage.getItem('kts_chw') || '[]') } catch(e) { return [] }
-  })()
-
-  const counts = { g:0, y:0, r:0 }
-  data.forEach(d => { if (counts[d.level] !== undefined) counts[d.level]++ })
-  const total = data.length
+  const counts = { g: 0, y: 0, r: 0 }
+  const total  = stats ? stats.totals.reduce((s, r) => { counts[r.level] = r.count; return s + r.count }, 0) : 0
 
   async function logout() {
-    await signOut()
     navigate('/more')
   }
 
@@ -81,37 +74,29 @@ export default function CHWPage() {
               {tab === 1 && (
                 <div className="bg-white rounded-2xl p-4 shadow">
                   <h3 className="font-bold mb-3">Top signs reported</h3>
-                  {(() => {
-                    const sc = {}
-                    data.forEach(d => (d.signs||[]).forEach(sid => { sc[sid] = (sc[sid]||0)+1 }))
-                    return Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).slice(0,7).map(sid => (
-                      <div key={sid} className="flex items-center gap-2 mb-2">
-                        <span className="flex-1 text-xs">{sid}</span>
-                        <div className="w-20 h-3 bg-gray-100 rounded-full overflow-hidden">
-                          <div className="h-full bg-[#FF69B4] rounded-full" style={{width:`${Math.round((sc[sid]/total)*100)}%`}} />
-                        </div>
-                        <span className="text-xs w-4">{sc[sid]}</span>
+                  {(stats?.signs || []).map(row => (
+                    <div key={row.sign} className="flex items-center gap-2 mb-2">
+                      <span className="flex-1 text-xs">{row.sign}</span>
+                      <div className="w-20 h-3 bg-gray-100 rounded-full overflow-hidden">
+                        <div className="h-full bg-[#FF69B4] rounded-full" style={{width:`${Math.round((row.count/total)*100)}%`}} />
                       </div>
-                    ))
-                  })()}
+                      <span className="text-xs w-4">{row.count}</span>
+                    </div>
+                  ))}
                 </div>
               )}
               {tab === 2 && (
                 <div className="bg-white rounded-2xl p-4 shadow">
                   <h3 className="font-bold mb-3">By county</h3>
-                  {(() => {
-                    const cc = {}
-                    data.forEach(d => { cc[d.county] = (cc[d.county]||0)+1 })
-                    return Object.keys(cc).map(c => (
-                      <div key={c} className="flex items-center gap-2 mb-2">
-                        <span className="w-32 text-sm">{c}</span>
-                        <div className="flex-1 h-3 bg-gray-100 rounded-full overflow-hidden">
-                          <div className="h-full bg-[#FF69B4] rounded-full" style={{width:`${Math.round((cc[c]/total)*100)}%`}} />
-                        </div>
-                        <span className="text-xs w-4">{cc[c]}</span>
+                  {(stats?.counties || []).map(row => (
+                    <div key={row.county} className="flex items-center gap-2 mb-2">
+                      <span className="w-32 text-sm">{row.county}</span>
+                      <div className="flex-1 h-3 bg-gray-100 rounded-full overflow-hidden">
+                        <div className="h-full bg-[#FF69B4] rounded-full" style={{width:`${Math.round((row.count/total)*100)}%`}} />
                       </div>
-                    ))
-                  })()}
+                      <span className="text-xs w-4">{row.count}</span>
+                    </div>
+                  ))}
                 </div>
               )}
             </>

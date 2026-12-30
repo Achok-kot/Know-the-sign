@@ -1,0 +1,36 @@
+databases:
+  - name: kts-db
+    databaseName: kts
+    user: kts
+    plan: free
+
+services:
+  - type: web
+    name: kts-api
+    runtime: node
+    rootDir: kts-api
+    buildCommand: npm install
+    startCommand: node src/index.js
+    plan: free
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kts-db
+          property: connectionString
+      - key: CORS_ORIGIN
+        sync: false   # you'll fill this in after the frontend is deployed
+
+  - type: web
+    name: kts-frontend
+    runtime: static
+    rootDir: kts-react
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    plan: free
+    envVars:
+      - key: VITE_API_URL
+        sync: false   # you'll fill this in after the API is deployed
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

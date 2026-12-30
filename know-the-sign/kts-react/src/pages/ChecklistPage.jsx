@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { QUESTIONS, triage } from '../data'
+import { saveCheck } from '../api'
 import PageHeader from '../components/PageHeader'
 
 
@@ -22,13 +23,7 @@ export default function ChecklistPage() {
     } else {
       const res = triage({ ...answers, [q.id]: answers[q.id] })
       setResult(res)
-      // save to localStorage history
-      const record = { ts: Date.now(), level: res.level, signs: res.dangerSigns.map(x => x.id) }
-      try {
-        const hist = JSON.parse(localStorage.getItem('kts_history') || '[]')
-        hist.unshift(record)
-        localStorage.setItem('kts_history', JSON.stringify(hist))
-      } catch(e) {}
+      saveCheck({ level: res.level, signs: res.dangerSigns.map(x => x.id), county: '', lang }).catch(() => {})
       navigate('/result')
     }
   }
