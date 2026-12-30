@@ -8,6 +8,13 @@
 | Database | PostgreSQL 16               |
 | Infra    | Docker + Docker Compose     |
 
+## Live Demo (Render)
+
+| Service  | URL                                          |
+|----------|----------------------------------------------|
+| Frontend | https://know-the-sign-1.onrender.com         |
+| API      | https://know-the-sign.onrender.com           |
+
 ## Run with Docker (recommended)
 
 ```bash
